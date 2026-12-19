@@ -1,0 +1,23 @@
+name: Draw the graphics
+
+on:
+  push:
+    paths: ["LOG.md", "scripts/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/build.py
+      - name: Commit if changed
+        run: |
+          git diff --quiet && exit 0
+          git config user.name "Loitering"
+          git config user.email "hello@loitering.us"
+          git commit -am "Redraw the graphics"
+          git push
