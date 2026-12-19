@@ -1,6 +1,6 @@
 """Draw the ship-log graphics from LOG.md.
 
-assets/calendar.svg: the last 13 weeks, one square a day, deeper orange for more ships.
+assets/calendar.svg: the last 6 weeks, one square a day, deeper orange for more ships.
 assets/badge.svg: the date of the latest ship and the count for the last 30 days.
 
 python3 scripts/build.py
@@ -17,13 +17,13 @@ FONT = "Jost, Futura, 'Helvetica Neue', Arial, sans-serif"
 ships = Counter(date.fromisoformat(d) for d in
                 re.findall(r"^- (\d{4}-\d{2}-\d{2}):", open(os.path.join(HERE, "LOG.md")).read(), re.M))
 today = max(ships) if ships else date.today()
-start = today - timedelta(days=today.weekday() + 7 * 12)  # Monday, 13 weeks back
+weeks = 6
+start = today - timedelta(days=today.weekday() + 7 * (weeks - 1))  # a Monday, five weeks before this one
 
-cell, gap, left, top = 18, 4, 40, 46
-weeks = 13
+cell, gap, left, top = 26, 5, 44, 48
 w, h = left + weeks * (cell + gap) + 20, top + 7 * (cell + gap) + 34
 out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" '
-       f'aria-label="Ship days, last 13 weeks"><rect width="{w}" height="{h}" rx="12" fill="{CREAM}"/>',
+       f'aria-label="Ship days, last 6 weeks"><rect width="{w}" height="{h}" rx="12" fill="{CREAM}"/>',
        f'<text x="{left}" y="28" font-family="{FONT}" font-size="12" font-weight="500" letter-spacing="2.4" fill="{BLUE}">SHIP DAYS</text>']
 for i, label in ((0, "Mon"), (2, "Wed"), (4, "Fri")):
     out.append(f'<text x="{left-8}" y="{top + i*(cell+gap) + 13}" text-anchor="end" font-family="{FONT}" font-size="10" fill="{NAVY}" opacity=".6">{label}</text>')
